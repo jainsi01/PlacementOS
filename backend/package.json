@@ -1,0 +1,14 @@
+{
+  "name": "placementos-backend",
+  "version": "1.0.0",
+  "type": "module",
+  "private": true,
+  "description": "PlacementOS Express.js + MongoDB + Gemini API backend",
+  "main": "server.js",
+  "scripts": {
+    "dev": "node --watch server.js",
+    "start": "node server.js"
+  },
+  "dependencies": {},
+  "devDependencies": {}
+}
