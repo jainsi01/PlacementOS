@@ -20,14 +20,14 @@ export function Modal({ open, onClose, title, subtitle, children, footer, size =
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4 backdrop-blur-[1px]"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-ink/40 p-4 backdrop-blur-[2px] animate-backdrop-in"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
     >
       <div
         className={cn(
-          'w-full rounded-card border border-line bg-surface shadow-elevated overflow-hidden',
+          'w-full rounded-card border border-line bg-surface shadow-elevated overflow-hidden animate-modal-in',
           maxWidth
         )}
         onClick={(e) => e.stopPropagation()}
@@ -41,7 +41,7 @@ export function Modal({ open, onClose, title, subtitle, children, footer, size =
             type="button"
             onClick={onClose}
             aria-label="Close dialog"
-            className="rounded-md p-1 text-ink-muted hover:bg-slate-100 hover:text-ink"
+            className="rounded-md p-1 text-ink-muted transition-colors hover:bg-primary-50 hover:text-primary-700"
           >
             <X className="h-4 w-4" />
           </button>

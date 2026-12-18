@@ -5,10 +5,10 @@ export function BrandLogo({ size = 'md', showTagline = false, className }) {
   const textSize = size === 'sm' ? 'text-base' : size === 'lg' ? 'text-xl' : 'text-lg';
 
   return (
-    <div className={cn('inline-flex items-center gap-2.5 select-none', className)}>
+    <div className={cn('inline-flex items-center gap-2.5 select-none group', className)}>
       <div
         className={cn(
-          'relative flex items-center justify-center rounded-lg bg-primary-600 text-white shadow-card overflow-hidden',
+          'relative flex items-center justify-center rounded-lg bg-primary-600 text-white shadow-pinkGlow overflow-hidden transition-transform duration-200 group-hover:scale-105',
           iconSize
         )}
       >
@@ -20,7 +20,7 @@ export function BrandLogo({ size = 'md', showTagline = false, className }) {
             strokeLinecap="round"
             strokeLinejoin="round"
           />
-          <circle cx="20" cy="7" r="2.2" fill="#F472B6" />
+          <circle cx="20" cy="7" r="2.3" fill="#E3F0FF" stroke="#4A90E2" strokeWidth="1" />
         </svg>
       </div>
       <div className="leading-tight">

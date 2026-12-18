@@ -95,7 +95,7 @@ Campus job drives with structured eligibility rules.
 - **Indexes:**
   - `{ status: 1, deadlineAt: 1 }` — active job board queries
   - `{ companyId: 1, createdAt: -1 }` — company drive history
-  - `{ 'eligibility.targetBatches': 1, 'eligibility.allowedBranches': 1 }` — cohort eligibility filtering
+  - `{ 'eligibility.targetBatches': 1, status: 1 }` & `{ 'eligibility.allowedBranches': 1, status: 1 }` — cohort eligibility filtering (separate indexes since MongoDB forbids parallel array compound indexes)
 
 ## 6. `applications`
 Student job applications, immutable resume snapshot, and status transition audit trail.

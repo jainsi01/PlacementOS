@@ -4,7 +4,7 @@ export function Card({ title, subtitle, action, children, className, bodyClassNa
   return (
     <section
       className={cn(
-        'rounded-card border border-line bg-surface shadow-card transition-colors',
+        'min-w-0 rounded-card border border-line bg-surface shadow-card transition-all duration-200 hover:border-primary-200/80 hover:shadow-elevated',
         className
       )}
     >
@@ -22,21 +22,31 @@ export function Card({ title, subtitle, action, children, className, bodyClassNa
   );
 }
 
-export function StatCard({ label, value, helper, icon: Icon, accent = 'blue', trend }) {
+export function StatCard({ label, value, helper, icon: Icon, accent = 'pink', trend, className }) {
   const iconTone =
-    accent === 'pink'
-      ? 'bg-secondary-50 text-secondary-600 border-secondary-100'
-      : 'bg-primary-50 text-primary-600 border-primary-100';
+    accent === 'blue'
+      ? 'bg-secondary-50 text-secondary-600 border-secondary-200/80'
+      : 'bg-primary-50 text-primary-600 border-primary-200/80';
 
   return (
-    <div className="rounded-card border border-line bg-surface p-5 shadow-card">
+    <div
+      className={cn(
+        'group min-w-0 rounded-card border border-line bg-surface p-5 shadow-card transition-all duration-200 hover:-translate-y-0.5 hover:border-primary-200 hover:shadow-elevated',
+        className
+      )}
+    >
       <div className="flex items-start justify-between gap-3">
         <div>
           <p className="text-xs font-medium text-ink-muted">{label}</p>
           <p className="mt-2 font-display text-2xl font-bold tracking-tight text-ink">{value}</p>
         </div>
         {Icon && (
-          <div className={cn('flex h-10 w-10 items-center justify-center rounded-lg border', iconTone)}>
+          <div
+            className={cn(
+              'flex h-10 w-10 items-center justify-center rounded-lg border transition-transform duration-200 group-hover:scale-105',
+              iconTone
+            )}
+          >
             <Icon className="h-5 w-5" />
           </div>
         )}
@@ -47,8 +57,8 @@ export function StatCard({ label, value, helper, icon: Icon, accent = 'blue', tr
           {trend && (
             <span
               className={cn(
-                'font-medium',
-                accent === 'pink' ? 'text-secondary-600' : 'text-primary-600'
+                'font-semibold',
+                accent === 'blue' ? 'text-secondary-700' : 'text-primary-600'
               )}
             >
               {trend}

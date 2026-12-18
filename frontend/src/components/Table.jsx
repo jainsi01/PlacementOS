@@ -6,10 +6,10 @@ export function DataTable({ columns = [], rows = [], onRowClick, emptyState, cla
   }
 
   return (
-    <div className={cn('overflow-x-auto rounded-card border border-line bg-surface', className)}>
+    <div className={cn('w-full max-w-full min-w-0 overflow-x-auto rounded-card border border-line bg-surface shadow-card', className)}>
       <table className="w-full min-w-[640px] border-collapse text-left text-sm">
         <thead>
-          <tr className="border-b border-line bg-canvas/70">
+          <tr className="border-b border-line bg-canvasSecondary/80">
             {columns.map((col) => (
               <th
                 key={col.key}
@@ -29,8 +29,8 @@ export function DataTable({ columns = [], rows = [], onRowClick, emptyState, cla
               key={row.id || idx}
               onClick={onRowClick ? () => onRowClick(row) : undefined}
               className={cn(
-                'transition-colors duration-100',
-                onRowClick ? 'cursor-pointer hover:bg-primary-50/40' : 'hover:bg-slate-50/60'
+                'transition-colors duration-150',
+                onRowClick ? 'cursor-pointer hover:bg-primary-50/50' : 'hover:bg-primary-50/30'
               )}
             >
               {columns.map((col) => (

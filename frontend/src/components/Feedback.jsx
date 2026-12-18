@@ -6,7 +6,7 @@ export function LoadingSkeleton({ rows = 4, className }) {
   return (
     <div className={cn('space-y-3 animate-pulse', className)}>
       {Array.from({ length: rows }).map((_, i) => (
-        <div key={i} className="h-12 rounded-control bg-slate-200/70" />
+        <div key={i} className="h-12 rounded-control bg-primary-100/50" />
       ))}
     </div>
   );
@@ -29,9 +29,9 @@ export function EmptyState({ icon: Icon, title, description, action }) {
 
 export function AlertBanner({ variant = 'info', title, message, action, className }) {
   const styles = {
-    info: 'border-primary-200 bg-primary-50/70 text-primary-900',
+    info: 'border-secondary-200 bg-secondary-50/80 text-secondary-800',
     success: 'border-emerald-200 bg-emerald-50/80 text-emerald-900',
-    warning: 'border-secondary-200 bg-secondary-50/80 text-secondary-900',
+    warning: 'border-primary-200 bg-primary-50/80 text-primary-800',
     error: 'border-rose-200 bg-rose-50 text-rose-900',
   };
 
@@ -64,14 +64,14 @@ export function ToastContainer() {
           <div
             key={toast.id}
             className={cn(
-              'flex items-start gap-3 rounded-card border bg-surface p-3.5 shadow-elevated transition-all',
-              isError ? 'border-secondary-200' : 'border-primary-200'
+              'flex items-start gap-3 rounded-card border bg-surface p-3.5 shadow-elevated animate-toast-in',
+              isError ? 'border-rose-200' : isInfo ? 'border-secondary-200' : 'border-primary-200'
             )}
           >
             {isError ? (
-              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-secondary-600" />
+              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-600" />
             ) : isInfo ? (
-              <Info className="mt-0.5 h-4 w-4 shrink-0 text-primary-600" />
+              <Info className="mt-0.5 h-4 w-4 shrink-0 text-secondary-600" />
             ) : (
               <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-primary-600" />
             )}

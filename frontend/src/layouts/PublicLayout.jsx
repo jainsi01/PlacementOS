@@ -30,9 +30,6 @@ export function PublicLayout({ children }) {
                 <a href="#how-it-works" className="hover:text-primary-600 transition-colors">
                   How It Works
                 </a>
-                <a href="#testimonials" className="hover:text-primary-600 transition-colors">
-                  Outcomes
-                </a>
               </>
             ) : (
               <Link to="/" className="hover:text-primary-600 transition-colors">
@@ -64,14 +61,14 @@ export function PublicLayout({ children }) {
             type="button"
             onClick={() => setMobileOpen((prev) => !prev)}
             aria-label="Toggle navigation menu"
-            className="inline-flex rounded-control p-2 text-ink-secondary hover:bg-slate-100 md:hidden"
+            className="inline-flex rounded-control p-2 text-ink-secondary transition-colors hover:bg-primary-50 hover:text-primary-700 md:hidden"
           >
             {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
         </div>
 
         {mobileOpen && (
-          <div className="border-t border-line bg-surface px-4 py-4 md:hidden">
+          <div className="border-t border-line bg-surface px-4 py-4 animate-dropdown-in md:hidden">
             <div className="flex flex-col gap-3 text-sm font-medium text-ink-secondary">
               {isLanding ? (
                 <>
@@ -80,9 +77,6 @@ export function PublicLayout({ children }) {
                   </a>
                   <a href="#how-it-works" onClick={() => setMobileOpen(false)} className="py-1">
                     How It Works
-                  </a>
-                  <a href="#testimonials" onClick={() => setMobileOpen(false)} className="py-1">
-                    Outcomes
                   </a>
                 </>
               ) : (
@@ -113,7 +107,9 @@ export function PublicLayout({ children }) {
         )}
       </header>
 
-      <main className="flex-1">{children}</main>
+      <main key={location.pathname} className="flex-1 animate-page-enter">
+        {children}
+      </main>
 
       <footer className="border-t border-line bg-surface">
         <div className="mx-auto flex max-w-7xl flex-col gap-6 px-4 py-10 sm:px-6 lg:flex-row lg:items-center lg:justify-between lg:px-8">

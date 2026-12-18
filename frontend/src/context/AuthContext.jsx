@@ -1,72 +1,134 @@
-import { createContext, useCallback, useContext, useState } from 'react';
-import { PREVIEW_ADMIN_USER, PREVIEW_STUDENT_USER } from '../services/previewData';
+import { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import {
+  changePasswordApi,
+  loginApi,
+  logoutApi,
+  refreshSessionApi,
+  registerStudentApi,
+} from '../services/authService';
+import { setAccessToken } from '../services/apiClient';
 
 const AuthContext = createContext(null);
 
+function normalizeSessionUser(authData) {
+  if (!authData?.user) return null;
+  const { user, profile } = authData;
+  if (user.role === 'admin') {
+    return {
+      id: user.id,
+      email: user.email,
+      role: user.role,
+      permissions: user.permissions || [],
+      fullName: 'Placement Cell Admin',
+      designation: 'Training & Placement Officer',
+    };
+  }
+
+  return {
+    id: user.id,
+    email: user.email,
+    role: user.role,
+    permissions: user.permissions || [],
+    fullName: profile?.fullName || user.email,
+    rollNumber: profile?.rollNumber || '',
+    branch: profile?.branch || '',
+    batchYear: profile?.batchYear || 2026,
+    cgpa: profile?.cgpa ?? 0,
+    activeBacklogs: profile?.activeBacklogs ?? 0,
+    phone: profile?.phone || '',
+    bio: profile?.bio || '',
+    skills: profile?.skills || [],
+    links: profile?.links || {},
+    verificationStatus: profile?.verificationStatus || 'pending',
+    placementStatus: profile?.placementStatus || 'unplaced',
+    highestOfferTier: profile?.highestOfferTier || 'none',
+    college: 'University Placement Cell',
+    resumes: [],
+  };
+}
+
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
+  const [authReady, setAuthReady] = useState(false);
 
-  const login = useCallback(async ({ email, password, roleHint }) => {
-    await new Promise((resolve) => setTimeout(resolve, 350));
-    const normalizedEmail = (email || '').trim().toLowerCase();
+  useEffect(() => {
+    let active = true;
+    refreshSessionApi()
+      .then((data) => {
+        if (active) {
+          setUser(normalizeSessionUser(data));
+        }
+      })
+      .catch(() => {
+        if (active) {
+          setAccessToken(null);
+          setUser(null);
+        }
+      })
+      .finally(() => {
+        if (active) {
+          setAuthReady(true);
+        }
+      });
 
-    if (!normalizedEmail || !password || password.length < 6) {
-      throw new Error('Please enter a valid institutional email and password (min 6 characters).');
-    }
-
-    const isAdmin = roleHint === 'admin' || normalizedEmail.includes('admin') || normalizedEmail.includes('tnp');
-    const nextUser = isAdmin
-      ? { ...PREVIEW_ADMIN_USER, email: normalizedEmail }
-      : { ...PREVIEW_STUDENT_USER, email: normalizedEmail };
-
-    setUser(nextUser);
-    return nextUser;
+    return () => {
+      active = false;
+    };
   }, []);
 
-  const loginDemoRole = useCallback((role) => {
-    const nextUser = role === 'admin' ? { ...PREVIEW_ADMIN_USER } : { ...PREVIEW_STUDENT_USER };
+  const login = useCallback(async ({ email, password, roleHint }) => {
+    const data = await loginApi({ email, password, roleHint });
+    const nextUser = normalizeSessionUser(data);
     setUser(nextUser);
     return nextUser;
   }, []);
 
   const registerStudent = useCallback(async (payload) => {
-    await new Promise((resolve) => setTimeout(resolve, 400));
-    const createdUser = {
-      ...PREVIEW_STUDENT_USER,
-      id: `stu-${Date.now()}`,
-      fullName: payload.fullName.trim(),
-      email: payload.email.trim().toLowerCase(),
-      rollNumber: payload.rollNumber.trim().toUpperCase(),
-      college: payload.college.trim(),
+    const data = await registerStudentApi({
+      email: payload.email,
+      password: payload.password,
+      fullName: payload.fullName,
+      rollNumber: payload.rollNumber,
       branch: payload.branch,
       batchYear: Number(payload.batchYear),
       cgpa: Number(payload.cgpa),
       activeBacklogs: Number(payload.activeBacklogs || 0),
+      phone: payload.phone || '',
       skills: payload.skills || [],
-      interests: payload.interests || [],
-      verificationStatus: 'pending',
-      placementStatus: 'unplaced',
-    };
-    setUser(createdUser);
-    return createdUser;
+    });
+    const nextUser = normalizeSessionUser(data);
+    setUser(nextUser);
+    return nextUser;
   }, []);
 
   const updateProfile = useCallback((updates) => {
     setUser((prev) => (prev ? { ...prev, ...updates } : prev));
   }, []);
 
-  const logout = useCallback(() => {
+  const changePassword = useCallback(async ({ currentPassword, newPassword }) => {
+    return changePasswordApi({ currentPassword, newPassword });
+  }, []);
+
+  const logout = useCallback(async () => {
+    await logoutApi();
     setUser(null);
   }, []);
+
+  const can = useCallback(
+    (permission) => Boolean(user?.permissions?.includes(permission)),
+    [user]
+  );
 
   return (
     <AuthContext.Provider
       value={{
         user,
+        authReady,
         isAuthenticated: Boolean(user),
+        can,
         login,
-        loginDemoRole,
         registerStudent,
+        changePassword,
         updateProfile,
         logout,
       }}

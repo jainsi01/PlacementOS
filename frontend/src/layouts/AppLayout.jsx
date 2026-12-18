@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { Link, NavLink, useNavigate } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import {
   Bell,
   BookOpen,
@@ -20,7 +20,10 @@ import {
 import { BrandLogo } from '../components/BrandLogo';
 import { Badge } from '../components/Badge';
 import { useAuth } from '../context/AuthContext';
-import { useAppData } from '../context/AppDataContext';
+import {
+  listMyNotificationsApi,
+  NOTIFICATIONS_UPDATED_EVENT,
+} from '../services/notificationService';
 import { cn } from '../utils/cn';
 
 const STUDENT_NAV = [
@@ -37,29 +40,51 @@ const STUDENT_NAV = [
 
 const ADMIN_NAV = [
   { to: '/admin/dashboard', label: 'Admin Dashboard', icon: LayoutDashboard },
-  { to: '/admin/jobs', label: 'Job & Company Management', icon: Building2 },
+  { to: '/admin/jobs', label: 'Jobs & Companies', icon: Building2 },
   { to: '/admin/students', label: 'Student Directory', icon: Users },
 ];
 
 export function AppLayout({ children }) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
-  const { user, logout, loginDemoRole } = useAuth();
-  const { notifications } = useAppData();
+  const [unreadCount, setUnreadCount] = useState(0);
+  const { user, logout } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
 
   const isAdmin = user?.role === 'admin';
   const navItems = isAdmin ? ADMIN_NAV : STUDENT_NAV;
-  const unreadCount = notifications.filter((n) => !n.isRead).length;
 
-  const handleLogout = () => {
-    logout();
+  useEffect(() => {
+    if (!user || isAdmin) return undefined;
+    let active = true;
+
+    const handleSyncEvent = (event) => {
+      if (typeof event?.detail?.unreadCount === 'number') {
+        setUnreadCount(event.detail.unreadCount);
+      }
+    };
+
+    window.addEventListener(NOTIFICATIONS_UPDATED_EVENT, handleSyncEvent);
+
+    listMyNotificationsApi({ limit: 1 })
+      .then((res) => {
+        if (active && typeof res?.unreadCount === 'number') {
+          setUnreadCount(res.unreadCount);
+        }
+      })
+      .catch(() => {
+        // Keep current badge count if background fetch fails
+      });
+
+    return () => {
+      active = false;
+      window.removeEventListener(NOTIFICATIONS_UPDATED_EVENT, handleSyncEvent);
+    };
+  }, [user, isAdmin]);
+
+  const handleLogout = async () => {
+    await logout();
     navigate('/login');
-  };
-
-  const handlePortalSwitch = () => {
-    const targetRole = isAdmin ? 'student' : 'admin';
-    loginDemoRole(targetRole);
-    navigate(targetRole === 'admin' ? '/admin/dashboard' : '/student/dashboard');
   };
 
   const sidebarContent = (
@@ -84,13 +109,7 @@ export function AppLayout({ children }) {
             <ShieldCheck className={cn('h-4 w-4', isAdmin ? 'text-secondary-600' : 'text-primary-600')} />
             <span>{isAdmin ? 'Admin Portal' : 'Student Portal'}</span>
           </div>
-          <button
-            type="button"
-            onClick={handlePortalSwitch}
-            className="text-[11px] font-medium text-primary-600 hover:text-primary-700"
-          >
-            Switch
-          </button>
+          <span className="text-[11px] font-medium text-ink-muted">Verified RBAC</span>
         </div>
       </div>
 
@@ -104,10 +123,10 @@ export function AppLayout({ children }) {
               onClick={() => setSidebarOpen(false)}
               className={({ isActive }) =>
                 cn(
-                  'flex items-center justify-between rounded-control px-3 py-2 text-sm font-medium transition-colors duration-150',
+                  'flex items-center justify-between rounded-control px-3 py-2 text-sm font-medium transition-all duration-150',
                   isActive
-                    ? 'bg-primary-50 text-primary-700 border border-primary-100'
-                    : 'text-ink-secondary hover:bg-slate-50 hover:text-ink border border-transparent'
+                    ? 'bg-primary-50 text-primary-700 border border-primary-200 shadow-card'
+                    : 'text-ink-secondary hover:bg-primary-50/50 hover:text-primary-700 border border-transparent'
                 )
               }
             >
@@ -116,7 +135,7 @@ export function AppLayout({ children }) {
                 <span className="truncate">{item.label}</span>
               </span>
               {item.showUnread && unreadCount > 0 && (
-                <span className="ml-2 inline-flex h-5 min-w-[20px] items-center justify-center rounded-full bg-secondary-500 px-1.5 text-[11px] font-semibold text-white">
+                <span className="ml-2 inline-flex h-5 min-w-[20px] items-center justify-center rounded-full bg-primary-600 px-1.5 text-[11px] font-semibold text-white">
                   {unreadCount}
                 </span>
               )}
@@ -147,7 +166,7 @@ export function AppLayout({ children }) {
   );
 
   return (
-    <div className="min-h-screen bg-canvas flex">
+    <div className="min-h-screen w-full max-w-full overflow-x-clip bg-canvas flex">
       {/* Desktop Sidebar */}
       <aside className="hidden w-64 shrink-0 lg:block lg:sticky lg:top-0 lg:h-screen">
         {sidebarContent}
@@ -156,25 +175,30 @@ export function AppLayout({ children }) {
       {/* Mobile Drawer */}
       {sidebarOpen && (
         <div className="fixed inset-0 z-50 flex lg:hidden">
-          <div className="fixed inset-0 bg-slate-900/40" onClick={() => setSidebarOpen(false)} />
-          <div className="relative z-10 w-72 max-w-[85vw]">{sidebarContent}</div>
+          <div
+            className="fixed inset-0 bg-ink/40 backdrop-blur-[1px] animate-backdrop-in"
+            onClick={() => setSidebarOpen(false)}
+          />
+          <div className="relative z-10 w-72 max-w-[85vw] animate-modal-in">{sidebarContent}</div>
         </div>
       )}
 
       {/* Main Content */}
-      <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-line bg-surface/95 px-4 backdrop-blur-sm sm:px-6 lg:px-8">
-          <div className="flex items-center gap-3">
+      <div className="flex min-w-0 w-full flex-1 flex-col overflow-x-clip">
+        <header className="sticky top-0 z-30 flex h-16 w-full min-w-0 items-center justify-between gap-3 border-b border-line bg-surface/90 px-4 backdrop-blur-md sm:px-6 lg:px-8">
+          <div className="flex min-w-0 items-center gap-3">
             <button
               type="button"
               onClick={() => setSidebarOpen(true)}
               aria-label="Open menu"
-              className="rounded-control p-2 text-ink-secondary hover:bg-slate-100 lg:hidden"
+              className="rounded-control p-2 text-ink-secondary transition-colors hover:bg-primary-50 hover:text-primary-700 lg:hidden"
             >
               <Menu className="h-5 w-5" />
             </button>
-            <div className="hidden sm:flex items-center gap-2 text-xs text-ink-muted">
-              <span>{isAdmin ? 'Placement Cell Administration' : 'Batch 2026 Placement Season'}</span>
+            <div className="hidden min-w-0 sm:flex items-center gap-2 text-xs text-ink-muted">
+              <span className="truncate">
+                {isAdmin ? 'Placement Cell Administration' : 'Batch 2026 Placement Season'}
+              </span>
               {!isAdmin && (
                 <Badge tone={user?.verificationStatus === 'verified' ? 'emerald' : 'pink'} dot>
                   {user?.verificationStatus === 'verified' ? 'Verified Profile' : 'Verification Pending'}
@@ -192,7 +216,7 @@ export function AppLayout({ children }) {
               >
                 <Bell className="h-4 w-4" />
                 {unreadCount > 0 && (
-                  <span className="absolute -right-1 -top-1 flex h-4 w-4 items-center justify-center rounded-full bg-secondary-500 text-[10px] font-bold text-white">
+                  <span className="absolute -right-1 -top-1 flex h-4 w-4 items-center justify-center rounded-full bg-primary-600 text-[10px] font-bold text-white">
                     {unreadCount}
                   </span>
                 )}
@@ -219,7 +243,12 @@ export function AppLayout({ children }) {
           </div>
         </header>
 
-        <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6 lg:px-8">{children}</main>
+        <main
+          key={location.pathname}
+          className="mx-auto w-full min-w-0 max-w-7xl flex-1 px-4 py-6 sm:px-6 lg:px-8 animate-page-enter"
+        >
+          {children}
+        </main>
       </div>
     </div>
   );

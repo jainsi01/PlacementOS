@@ -1,0 +1,46 @@
+import { Router } from 'express';
+import { getHealthStatus } from '../controllers/healthController.js';
+import adminStudentRoutes from './adminStudentRoutes.js';
+import { adminAnalyticsRouter, studentAnalyticsRouter } from './analyticsRoutes.js';
+import { adminApplicationRouter, studentApplicationRouter } from './applicationRoutes.js';
+import authRoutes from './authRoutes.js';
+import { adminCompanyRouter, companyReadRouter } from './companyRoutes.js';
+import databaseRoutes from './databaseRoutes.js';
+import dsaRoutes from './dsaRoutes.js';
+import { adminInterviewRouter, studentInterviewRouter } from './interviewRoutes.js';
+import { adminJobRouter, studentJobRouter } from './jobRoutes.js';
+import mockInterviewRoutes from './mockInterviewRoutes.js';
+import notificationRoutes from './notificationRoutes.js';
+import prepRoutes from './prepRoutes.js';
+import { adminRbacRouter, rbacPublicRouter } from './rbacRoutes.js';
+import { aiUsageRouter, jobMatchRouter, resumeRouter } from './resumeRoutes.js';
+import studentRoutes from './studentRoutes.js';
+
+const router = Router();
+
+router.get('/health', getHealthStatus);
+router.use('/auth', authRoutes);
+router.use('/rbac', rbacPublicRouter);
+router.use('/students', studentRoutes);
+router.use('/companies', companyReadRouter);
+router.use('/jobs', studentJobRouter);
+router.use('/jobs', jobMatchRouter);
+router.use('/resumes', resumeRouter);
+router.use('/mock-interviews', mockInterviewRoutes);
+router.use('/ai', aiUsageRouter);
+router.use('/applications', studentApplicationRouter);
+router.use('/interviews', studentInterviewRouter);
+router.use('/prep/dsa', dsaRoutes);
+router.use('/prep', prepRoutes);
+router.use('/notifications', notificationRoutes);
+router.use('/analytics', studentAnalyticsRouter);
+router.use('/admin/students', adminStudentRoutes);
+router.use('/admin/analytics', adminAnalyticsRouter);
+router.use('/admin/companies', adminCompanyRouter);
+router.use('/admin/jobs', adminJobRouter);
+router.use('/admin/interviews', adminInterviewRouter);
+router.use('/admin', adminApplicationRouter);
+router.use('/admin/rbac', adminRbacRouter);
+router.use('/admin', databaseRoutes);
+
+export default router;

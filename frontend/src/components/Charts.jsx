@@ -1,13 +1,13 @@
 import { cn } from '../utils/cn';
 
-export function ProgressBar({ value = 0, max = 100, tone = 'blue', height = 'sm', label, showValue = false }) {
+export function ProgressBar({ value = 0, max = 100, tone = 'pink', height = 'sm', label, showValue = false }) {
   const pct = Math.min(100, Math.max(0, Math.round((value / (max || 1)) * 100)));
   const fillClass =
-    tone === 'pink'
+    tone === 'blue'
       ? 'bg-secondary-500'
       : tone === 'blend'
       ? 'bg-accent-line'
-      : 'bg-primary-600';
+      : 'bg-primary-500';
 
   return (
     <div className="w-full">
@@ -17,9 +17,9 @@ export function ProgressBar({ value = 0, max = 100, tone = 'blue', height = 'sm'
           {showValue && <span className="font-semibold text-ink">{pct}%</span>}
         </div>
       )}
-      <div className={cn('w-full overflow-hidden rounded-full bg-slate-100', height === 'md' ? 'h-2.5' : 'h-1.5')}>
+      <div className={cn('w-full overflow-hidden rounded-full bg-primary-50/90', height === 'md' ? 'h-2.5' : 'h-1.5')}>
         <div
-          className={cn('h-full rounded-full transition-all duration-300', fillClass)}
+          className={cn('h-full rounded-full transition-all duration-500 ease-out', fillClass)}
           style={{ width: `${pct}%` }}
         />
       </div>
@@ -38,8 +38,8 @@ export function DonutGauge({ value = 0, size = 120, strokeWidth = 10, label = 'S
       <svg width={size} height={size} className="-rotate-90">
         <defs>
           <linearGradient id="placementosGaugeGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-            <stop offset="0%" stopColor="#2563EB" />
-            <stop offset="100%" stopColor="#DB2777" />
+            <stop offset="0%" stopColor="#E75480" />
+            <stop offset="100%" stopColor="#4A90E2" />
           </linearGradient>
         </defs>
         <circle
@@ -47,7 +47,7 @@ export function DonutGauge({ value = 0, size = 120, strokeWidth = 10, label = 'S
           cy={size / 2}
           r={radius}
           fill="none"
-          stroke="#E2E8F0"
+          stroke="#F0DCE6"
           strokeWidth={strokeWidth}
         />
         <circle
@@ -60,7 +60,7 @@ export function DonutGauge({ value = 0, size = 120, strokeWidth = 10, label = 'S
           strokeDasharray={circumference}
           strokeDashoffset={offset}
           strokeLinecap="round"
-          className="transition-all duration-500"
+          className="transition-all duration-500 ease-out"
         />
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
@@ -71,25 +71,25 @@ export function DonutGauge({ value = 0, size = 120, strokeWidth = 10, label = 'S
   );
 }
 
-export function BarChart({ items = [], valueSuffix = '', accent = 'blue' }) {
+export function BarChart({ items = [], valueSuffix = '', accent = 'pink' }) {
   const maxVal = Math.max(...items.map((item) => item.value), 1);
 
   return (
     <div className="flex h-44 items-end gap-3 pt-4">
       {items.map((item, idx) => {
         const heightPct = Math.max(8, Math.round((item.value / maxVal) * 100));
-        const usePink = accent === 'alternate' ? idx % 2 === 1 : accent === 'pink';
+        const useBlue = accent === 'alternate' ? idx % 2 === 1 : accent === 'blue';
         return (
-          <div key={item.label} className="flex flex-1 flex-col items-center gap-2 h-full justify-end">
-            <span className="text-[11px] font-semibold text-ink-secondary">
+          <div key={item.label} className="group flex flex-1 flex-col items-center gap-2 h-full justify-end">
+            <span className="text-[11px] font-semibold text-ink-secondary transition-colors group-hover:text-ink">
               {item.value}
               {valueSuffix}
             </span>
-            <div className="flex w-full max-w-[42px] flex-1 items-end rounded-t-md bg-slate-100/80 p-0.5">
+            <div className="flex w-full max-w-[42px] flex-1 items-end rounded-t-md bg-canvasSecondary p-0.5">
               <div
                 className={cn(
-                  'w-full rounded-t-md transition-all duration-300',
-                  usePink ? 'bg-secondary-400 hover:bg-secondary-500' : 'bg-primary-500 hover:bg-primary-600'
+                  'w-full rounded-t-md transition-all duration-500 ease-out',
+                  useBlue ? 'bg-secondary-500 hover:bg-secondary-700' : 'bg-primary-500 hover:bg-primary-700'
                 )}
                 style={{ height: `${heightPct}%` }}
               />
@@ -126,15 +126,15 @@ export function TrendChart({ points = [] }) {
       <svg viewBox={`0 0 ${width} ${height}`} className="h-32 w-full overflow-visible">
         <defs>
           <linearGradient id="trendFill" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#3B82F6" stopOpacity="0.22" />
-            <stop offset="100%" stopColor="#EC4899" stopOpacity="0.02" />
+            <stop offset="0%" stopColor="#E75480" stopOpacity="0.22" />
+            <stop offset="100%" stopColor="#4A90E2" stopOpacity="0.03" />
           </linearGradient>
         </defs>
         <path d={areaPath} fill="url(#trendFill)" />
-        <path d={linePath} fill="none" stroke="#2563EB" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+        <path d={linePath} fill="none" stroke="#E75480" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
         {coords.map((c) => (
           <g key={c.label}>
-            <circle cx={c.x} cy={c.y} r="3.5" fill="#FFFFFF" stroke="#DB2777" strokeWidth="2" />
+            <circle cx={c.x} cy={c.y} r="3.8" fill="#FFFFFF" stroke="#4A90E2" strokeWidth="2" />
           </g>
         ))}
       </svg>

@@ -23,7 +23,7 @@ export function Dropdown({ label, value, options = [], onChange, icon: Icon, cla
       <button
         type="button"
         onClick={() => setOpen((prev) => !prev)}
-        className="inline-flex h-9.5 items-center justify-between gap-2 rounded-control border border-line bg-surface px-3 py-2 text-xs font-medium text-ink-secondary hover:border-primary-200 hover:bg-primary-50/40"
+        className="inline-flex h-9.5 items-center justify-between gap-2 rounded-control border border-line bg-surface px-3 py-2 text-xs font-medium text-ink-secondary shadow-card transition-all duration-150 hover:border-primary-300 hover:bg-primary-50/50"
       >
         <span className="inline-flex items-center gap-1.5">
           {Icon && <Icon className="h-3.5 w-3.5 text-ink-muted" />}
@@ -34,7 +34,7 @@ export function Dropdown({ label, value, options = [], onChange, icon: Icon, cla
       </button>
 
       {open && (
-        <div className="absolute right-0 z-30 mt-1.5 min-w-[180px] rounded-control border border-line bg-surface p-1 shadow-elevated">
+        <div className="absolute right-0 z-30 mt-1.5 min-w-[180px] rounded-control border border-line bg-surface p-1 shadow-elevated animate-dropdown-in">
           {options.map((opt) => {
             const active = opt.value === value;
             return (
@@ -47,7 +47,7 @@ export function Dropdown({ label, value, options = [], onChange, icon: Icon, cla
                 }}
                 className={cn(
                   'flex w-full items-center justify-between rounded px-2.5 py-1.5 text-left text-xs transition-colors',
-                  active ? 'bg-primary-50 font-semibold text-primary-700' : 'text-ink-secondary hover:bg-slate-50'
+                  active ? 'bg-primary-50 font-semibold text-primary-700' : 'text-ink-secondary hover:bg-primary-50/40'
                 )}
               >
                 <span>{opt.label}</span>

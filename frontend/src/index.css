@@ -3,9 +3,18 @@
 @tailwind utilities;
 
 @layer base {
+  html,
+  body,
+  #root {
+    max-width: 100%;
+    overflow-x: clip;
+  }
+
   html {
     font-family: 'Inter', system-ui, -apple-system, sans-serif;
     scroll-behavior: smooth;
+    color: #25243a;
+    background-color: #fff8fb;
   }
 
   h1,
@@ -17,24 +26,165 @@
   }
 
   *:focus-visible {
-    outline: 2px solid #3b82f6;
+    outline: 2px solid #e75480;
     outline-offset: 2px;
   }
 }
 
 @layer utilities {
   .bg-subtle-aura {
-    background-image: linear-gradient(135deg, #eff6ff 0%, #ffffff 55%, #fdf2f8 100%);
+    background-image: linear-gradient(135deg, #fff1f5 0%, #fff8fb 50%, #f3f8ff 100%);
+  }
+
+  .bg-hero-aura {
+    background-color: #fff8fb;
+    background-image:
+      radial-gradient(at 15% 18%, rgba(252, 228, 236, 0.78) 0px, transparent 52%),
+      radial-gradient(at 88% 15%, rgba(227, 240, 255, 0.85) 0px, transparent 48%),
+      radial-gradient(at 55% 88%, rgba(255, 241, 245, 0.72) 0px, transparent 55%);
+  }
+
+  .bg-dot-pattern {
+    background-image: radial-gradient(rgba(231, 84, 128, 0.14) 1px, transparent 1px);
+    background-size: 22px 22px;
   }
 
   .bg-accent-line {
-    background-image: linear-gradient(90deg, #2563eb 0%, #db2777 100%);
+    background-image: linear-gradient(90deg, #e75480 0%, #4a90e2 100%);
   }
 
   .text-accent-blend {
-    background: linear-gradient(95deg, #2563eb 0%, #db2777 100%);
+    background: linear-gradient(95deg, #e75480 0%, #c93668 38%, #4a90e2 100%);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
+  }
+}
+
+@keyframes fadeSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes modalIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes dropdownIn {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes toastSlideIn {
+  from {
+    opacity: 0;
+    transform: translateX(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes floatSlow {
+  0%,
+  100% {
+    transform: translateY(0px) translateX(0px);
+  }
+  50% {
+    transform: translateY(-8px) translateX(4px);
+  }
+}
+
+.animate-page-enter {
+  animation: fadeSlideUp 0.28s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-stagger-1 {
+  animation: fadeSlideUp 0.34s cubic-bezier(0.16, 1, 0.3, 1) 0.04s both;
+}
+
+.animate-stagger-2 {
+  animation: fadeSlideUp 0.34s cubic-bezier(0.16, 1, 0.3, 1) 0.09s both;
+}
+
+.animate-stagger-3 {
+  animation: fadeSlideUp 0.34s cubic-bezier(0.16, 1, 0.3, 1) 0.14s both;
+}
+
+.animate-stagger-4 {
+  animation: fadeSlideUp 0.34s cubic-bezier(0.16, 1, 0.3, 1) 0.19s both;
+}
+
+.animate-backdrop-in {
+  animation: fadeIn 0.18s ease-out both;
+}
+
+.animate-modal-in {
+  animation: modalIn 0.22s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-dropdown-in {
+  animation: dropdownIn 0.16s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-toast-in {
+  animation: toastSlideIn 0.24s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-float-slow {
+  animation: floatSlow 9s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .animate-page-enter,
+  .animate-stagger-1,
+  .animate-stagger-2,
+  .animate-stagger-3,
+  .animate-stagger-4,
+  .animate-backdrop-in,
+  .animate-modal-in,
+  .animate-dropdown-in,
+  .animate-toast-in,
+  .animate-float-slow {
+    animation: none !important;
+  }
+
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
   }
 }
 
@@ -49,10 +199,10 @@
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
+  background: #e8cddb;
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #94a3b8;
+  background: #d8a5be;
 }
