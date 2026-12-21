@@ -1,5 +1,4 @@
 import mongoose from 'mongoose';
-
 const auditLogSchema = new mongoose.Schema(
   {
     actorId: {
