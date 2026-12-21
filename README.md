@@ -3,7 +3,6 @@
 AI-powered placement preparation and campus job application management platform built on the MERN stack (MongoDB, Express.js, React.js + Vite, Tailwind CSS, Node.js), JWT authentication, and the Google Gemini API.
 
 ## Project Structure
-
 ```text
 PlacementOS/
 ├── backend/     # Express.js REST API, Mongoose models, JWT auth, Gemini services
