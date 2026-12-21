@@ -18,7 +18,7 @@ const envSchema = z
     JWT_ACCESS_EXPIRES_IN: z.string().default('15m'),
     JWT_REFRESH_EXPIRES_IN: z.string().default('7d'),
     GEMINI_API_KEY: z.string().optional().default(''),
-    GEMINI_MODEL: z.string().default('gemini-2.5-flash'),
+    GEMINI_MODEL: z.string().default('gemini-3.5-flash-lite'),
     ALLOWED_EMAIL_DOMAINS: z.string().optional().default(''),
     MAX_RESUME_SIZE_MB: z.coerce.number().positive().default(5),
   })
